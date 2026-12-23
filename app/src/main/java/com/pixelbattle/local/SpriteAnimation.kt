@@ -9,13 +9,13 @@ data class SpritePose(val bodyLean: Float, val bodyBob: Float, val leftArm: Floa
 enum class MoveClip { IDLE, RUN, JUMP, PUNCH, KICK, BLOCK, SPECIAL_1, SPECIAL_2, SPECIAL_3, ULTIMATE, HIT, KO }
 
 /**
- * 30 poses temporais distintas por clip para um rig original.
+ * 60 poses temporais distintas por clip para um rig original.
  * É uma base procedural de animação, não spritesheet artístico final.
  */
 class SpriteAnimation(private val clip: MoveClip, private val seed: Int = 0) {
-    val frameCount = 30
+    val frameCount = 60
     private val poses = (0 until frameCount).map { i ->
-        val t = i / 30f
+        val t = i / 60f
         val phase = (2.0 * PI * t).toFloat()
         val wave = sin(phase)
         val second = cos(phase * 2f + seed * .31f)
