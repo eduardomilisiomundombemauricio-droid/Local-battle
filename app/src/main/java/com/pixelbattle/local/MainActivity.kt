@@ -256,13 +256,14 @@ private class FighterGameView(context: Context) : View(context) {
             text(c, "JOGADOR 2 • CONTROLOS NO TOPO", 480f, 190f, 13f, Color.CYAN, true)
             button(c, "p2left", "P2 ◀", 350f, 220f, 62f, 38f, Color.rgb(40, 125, 150))
             button(c, "p2right", "P2 ▶", 416f, 220f, 62f, 38f, Color.rgb(40, 125, 150))
-            button(c, "p2block", "DEF", 482f, 220f, 55f, 38f, Color.rgb(40, 125, 150))
-            button(c, "p2punch", "SOCO", 541f, 220f, 60f, 38f, Color.rgb(40, 125, 150))
-            button(c, "p2kick", "PÉ", 605f, 220f, 48f, 38f, Color.rgb(40, 125, 150))
-            button(c, "p2s1", "E1", 657f, 220f, 42f, 38f, Color.rgb(118, 78, 177))
-            button(c, "p2s2", "E2", 703f, 220f, 42f, 38f, Color.rgb(118, 78, 177))
-            button(c, "p2s3", "E3", 749f, 220f, 42f, 38f, Color.rgb(118, 78, 177))
-            button(c, "p2ult", "ULT", 795f, 220f, 55f, 38f, Color.rgb(203, 133, 39))
+            button(c, "p2jump", "SALTO", 482f, 220f, 55f, 38f, Color.rgb(40, 125, 150))
+            button(c, "p2block", "DEF", 541f, 220f, 55f, 38f, Color.rgb(40, 125, 150))
+            button(c, "p2punch", "SOCO", 600f, 220f, 60f, 38f, Color.rgb(40, 125, 150))
+            button(c, "p2kick", "PÉ", 664f, 220f, 48f, 38f, Color.rgb(40, 125, 150))
+            button(c, "p2s1", "E1", 716f, 220f, 42f, 38f, Color.rgb(118, 78, 177))
+            button(c, "p2s2", "E2", 762f, 220f, 42f, 38f, Color.rgb(118, 78, 177))
+            button(c, "p2s3", "E3", 808f, 220f, 42f, 38f, Color.rgb(118, 78, 177))
+            button(c, "p2ult", "ULT", 854f, 220f, 55f, 38f, Color.rgb(203, 133, 39))
         }
         button(c, "menu", "MENU", 345f, 455f, 90f, 48f, Color.rgb(74, 83, 103))
         button(c, "pause", if (paused) "RETOMAR" else "PAUSA", 445f, 455f, 105f, 48f, Color.rgb(74, 83, 103))
@@ -348,8 +349,10 @@ private class FighterGameView(context: Context) : View(context) {
         block1 = activePointers.values.contains("block")
         if (block1) action1 = "block" else if (action1 == "block") action1 = "idle"
         if (mode == "LOCAL") {
-            if (activePointers.values.contains("p2left")) { x2 = min(905f, x2 + f2.speed * step); action2 = "walk" }
-            else if (activePointers.values.contains("p2right")) { x2 = max(55f, x2 - f2.speed * step); action2 = "walk" }
+            if (activePointers.values.contains("p2left")) { x2 = max(55f, x2 - f2.speed * step); action2 = "walk" }
+            else if (activePointers.values.contains("p2right")) { x2 = min(905f, x2 + f2.speed * step); action2 = "walk" }
+            if (activePointers.values.contains("p2jump")) jump2 = min(105f, jump2 + 9f * step)
+            else jump2 = max(0f, jump2 - 7f * step)
             else if (action2 == "walk") action2 = "idle"
             block2 = activePointers.values.contains("p2block")
             if (block2) action2 = "block" else if (action2 == "block") action2 = "idle"
