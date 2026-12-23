@@ -4,7 +4,7 @@ Jogo Android 2D de luta em Kotlin, com orientação horizontal e renderização 
 
 ## Implementado nesta versão
 - Menu principal e escolha de modo.
-- Seleção entre quatro lutadores originais, cada um com atributos e identidade visual.
+- Seleção paginada de 28 lutadores nomeados, com atributos, habilidades e paletas de cor próprias. Os desenhos continuam a ser formas procedurais originais, não spritesheets artísticos.
 - Seleção entre três arenas.
 - Combate em tempo real contra CPU com aproximação, ataques e dano.
 - Controlos tácteis: deslocação, salto, defesa, soco, pontapé, três habilidades e Ultimate.
@@ -24,6 +24,7 @@ Jogo Android 2D de luta em Kotlin, com orientação horizontal e renderização 
 
 ## Limitações conhecidas — não é ainda a versão final completa
 - O modo Wi-Fi ainda é informativo: não existe descoberta de salas nem sincronização real entre dispositivos.
+- O elenco expandido está representado por dados e paletas; ainda não existem retratos nem spritesheets artísticos individuais para os 28 lutadores.
 - O modo local 1 contra 1 ainda não tem um segundo conjunto de controlos independente.
 - O torneio apresenta o quadro, mas ainda não gere partidas reais e progressão dos oito jogadores.
 - A campanha tem seleção de capítulos, mas não tem cenas narrativas, missões e progressão persistente.
