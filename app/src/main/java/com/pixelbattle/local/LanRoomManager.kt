@@ -86,6 +86,7 @@ class LanRoomManager(context: Context, private val listener: Listener) {
     }
 
     fun join(host:String,port:Int) {
+        running.set(true)
         executor.execute {
             try { val socket=Socket(host,port); clients+=socket; listener.onPeerConnected(host,clients.size); readPeer(socket) }
             catch(e:Exception){listener.onStatus("Não foi possível entrar na sala: ${e.message}")}
