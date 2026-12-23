@@ -47,14 +47,34 @@ private data class Arena(val name: String, val sky: Int, val floor: Int, val acc
 private class FighterGameView(context: Context) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val fighters = listOf(
-        Fighter("AURION", "Guardiao Solar", Color.rgb(245, 177, 48), Color.rgb(112, 51, 31), Color.YELLOW, 4.1f, 9,
-            listOf("Rajada Solar", "Punho Meteoro", "Escudo de Luz"), "Colapso Estelar"),
-        Fighter("NYX", "Sombra Veloz", Color.rgb(119, 91, 205), Color.rgb(39, 31, 79), Color.rgb(188, 126, 255), 5.0f, 8,
-            listOf("Corte Sombrio", "Passo Fantasma", "Orbes Noturnos"), "Eclipse Total"),
-        Fighter("KAIRO", "Punho Draconico", Color.rgb(47, 177, 155), Color.rgb(24, 74, 76), Color.rgb(92, 255, 216), 4.4f, 10,
-            listOf("Onda Draconica", "Garra Celeste", "Vento Cortante"), "Dragao Ascendente"),
-        Fighter("VULKAN", "Titã de Brasa", Color.rgb(220, 77, 59), Color.rgb(91, 35, 33), Color.rgb(255, 137, 65), 3.5f, 12,
-            listOf("Punho de Magma", "Chuva de Brasas", "Muralha Ignea"), "Nucleo Vulcanico")
+        Fighter("THOR", "Trovão Ancestral", Color.rgb(235, 190, 65), Color.rgb(89, 72, 24), Color.rgb(255, 190, 100), 4.1f, 11, listOf("Martelo Celeste", "Arco de Raios", "Impacto Tempestuoso"), "Fúria do Trovão"),
+        Fighter("STEVE ROGERS", "Sentinela", Color.rgb(65, 90, 160), Color.rgb(24, 34, 60), Color.rgb(255, 90, 160), 4.2f, 9, listOf("Arremesso de Escudo", "Contra-ataque", "Investida Tática"), "Última Resistência"),
+        Fighter("SAM WILSON", "Águia de Combate", Color.rgb(190, 65, 55), Color.rgb(72, 24, 20), Color.rgb(255, 90, 100), 4.8f, 8, listOf("Mergulho Aéreo", "Rajada de Asas", "Disparo Tático"), "Tempestade Aérea"),
+        Fighter("SCOTT LANG", "Gigante Atómico", Color.rgb(90, 60, 180), Color.rgb(34, 22, 68), Color.rgb(255, 90, 180), 4.4f, 8, listOf("Pulso Quântico", "Salto Dimensional", "Impacto Crescente"), "Escala Titânica"),
+        Fighter("LOKI", "Mestre da Ilusão", Color.rgb(90, 80, 190), Color.rgb(34, 30, 72), Color.rgb(255, 90, 190), 4.7f, 9, listOf("Lâminas Arcanas", "Duplicata Ilusória", "Laço Místico"), "Trono das Sombras"),
+        Fighter("SHANG-CHI", "Punho dos Anéis", Color.rgb(205, 90, 70), Color.rgb(77, 34, 26), Color.rgb(255, 90, 100), 4.9f, 10, listOf("Anel Ascendente", "Punho Circular", "Onda de Chi"), "Dragão dos Dez Anéis"),
+        Fighter("MR FANTASTIC", "Elasticidade Suprema", Color.rgb(80, 110, 190), Color.rgb(30, 41, 72), Color.rgb(255, 110, 190), 4.2f, 9, listOf("Punho Extensível", "Rede Elástica", "Prisão Flexível"), "Expansão Infinita"),
+        Fighter("INVISIBLE WOMAN", "Escudo Invisível", Color.rgb(90, 150, 220), Color.rgb(34, 57, 83), Color.rgb(255, 150, 220), 4.1f, 8, listOf("Pulso Invisível", "Barreira Prismática", "Campo de Força"), "Cúpula Absoluta"),
+        Fighter("HUMAN TORCH", "Chama Viva", Color.rgb(240, 90, 55), Color.rgb(91, 34, 20), Color.rgb(255, 90, 100), 5f, 10, listOf("Rastro Flamejante", "Esfera Ígnea", "Mergulho Solar"), "Nova Flamejante"),
+        Fighter("THE THING", "Força Rochosa", Color.rgb(170, 110, 70), Color.rgb(64, 41, 26), Color.rgb(255, 110, 100), 3.4f, 13, listOf("Punho de Rocha", "Tremor de Terra", "Muralha Granítica"), "Colisão Sísmica"),
+        Fighter("MAGNETO", "Senhor do Metal", Color.rgb(180, 80, 220), Color.rgb(68, 30, 83), Color.rgb(255, 90, 220), 3.8f, 11, listOf("Lança Magnética", "Campo Repulsor", "Chuva de Metal"), "Domínio Magnético"),
+        Fighter("CYCLOPS", "Líder Óptico", Color.rgb(210, 70, 75), Color.rgb(79, 26, 28), Color.rgb(255, 90, 100), 4.5f, 10, listOf("Rajada Óptica", "Feixe Concentrado", "Salto Tático"), "Catarata de Energia"),
+        Fighter("BEAST", "Força Mutante", Color.rgb(70, 100, 190), Color.rgb(26, 38, 72), Color.rgb(255, 100, 190), 4.9f, 10, listOf("Salto Bestial", "Garras Rápidas", "Investida Selvagem"), "Fúria Mutante"),
+        Fighter("NIGHTCRAWLER", "Salto Sombrio", Color.rgb(100, 85, 210), Color.rgb(38, 32, 79), Color.rgb(255, 90, 210), 5f, 8, listOf("Teleporte Curto", "Corte Dimensional", "Aparição Dupla"), "Dança Dimensional"),
+        Fighter("MYSTIQUE", "Mimetismo", Color.rgb(70, 120, 190), Color.rgb(26, 45, 72), Color.rgb(255, 120, 190), 4.8f, 9, listOf("Ataque Surpresa", "Rosto Falso", "Evasão Fluida"), "Identidade Mutável"),
+        Fighter("GAMBIT", "Cartas Cinéticas", Color.rgb(175, 85, 160), Color.rgb(66, 32, 60), Color.rgb(255, 90, 160), 4.7f, 10, listOf("Carta Explosiva", "Bastão Cinético", "Rajada de Cartas"), "Baralho Instável"),
+        Fighter("YELENA", "Agente Fantasma", Color.rgb(100, 85, 90), Color.rgb(38, 32, 34), Color.rgb(255, 90, 100), 4.9f, 9, listOf("Duplo Disparo", "Rolamento Tático", "Golpe Preciso"), "Operação Silenciosa"),
+        Fighter("BUCKY BARNES", "Braço de Aço", Color.rgb(110, 100, 85), Color.rgb(41, 38, 32), Color.rgb(255, 100, 100), 4f, 11, listOf("Gancho Metálico", "Impacto de Aço", "Contra-ataque"), "Protocolo Soldado"),
+        Fighter("U.S. AGENT", "Escudo de Combate", Color.rgb(170, 80, 70), Color.rgb(64, 30, 26), Color.rgb(255, 90, 100), 4f, 11, listOf("Investida de Escudo", "Golpe Pesado", "Defesa Reforçada"), "Carga Patriota"),
+        Fighter("RED GUARDIAN", "Titã Vermelho", Color.rgb(180, 90, 60), Color.rgb(68, 34, 22), Color.rgb(255, 90, 100), 3.7f, 12, listOf("Arremesso Pesado", "Punho Sísmico", "Bloqueio Total"), "Força do Urso"),
+        Fighter("GHOST", "Fase Fantasma", Color.rgb(120, 80, 210), Color.rgb(45, 30, 79), Color.rgb(255, 90, 210), 4.8f, 9, listOf("Passagem Etérea", "Toque Instável", "Deslocamento Quântico"), "Colapso de Fase"),
+        Fighter("SENTRY", "Poder Radiante", Color.rgb(250, 180, 210), Color.rgb(95, 68, 79), Color.rgb(255, 180, 210), 4.2f, 13, listOf("Raio Dourado", "Onda de Poder", "Barreira Radiante"), "Sol Interior"),
+        Fighter("SHURI", "Génio de Wakanda", Color.rgb(100, 140, 190), Color.rgb(38, 53, 72), Color.rgb(255, 140, 190), 4.7f, 9, listOf("Lâminas Sónicas", "Pulso Tecnológico", "Drones de Defesa"), "Lança Vibranium"),
+        Fighter("M'BAKU", "Rei da Montanha", Color.rgb(90, 90, 55), Color.rgb(34, 34, 20), Color.rgb(255, 90, 100), 3.5f, 13, listOf("Bastão de Guerra", "Rugido de Montanha", "Impacto Real"), "Ira do Gorila"),
+        Fighter("NAMOR", "Rei das Marés", Color.rgb(205, 150, 150), Color.rgb(77, 57, 57), Color.rgb(255, 150, 150), 4.8f, 11, listOf("Lança das Marés", "Onda Abissal", "Mergulho Veloz"), "Tsunami Real"),
+        Fighter("NAMORA", "Guerreira Abissal", Color.rgb(180, 130, 165), Color.rgb(68, 49, 62), Color.rgb(255, 130, 165), 4.9f, 10, listOf("Lança Aquática", "Corte de Corrente", "Vórtice Azul"), "Maré Suprema"),
+        Fighter("ATTUMA", "Senhor das Profundezas", Color.rgb(160, 130, 65), Color.rgb(60, 49, 24), Color.rgb(255, 130, 100), 3.6f, 12, listOf("Tridente Pesado", "Correnteza Brutal", "Muralha Oceânica"), "Abismo Devastador"),
+        Fighter("DOCTOR DOOM", "Soberano Arcano", Color.rgb(210, 190, 200), Color.rgb(79, 72, 76), Color.rgb(255, 190, 200), 3.8f, 12, listOf("Rajada Arcana", "Campo de Energia", "Correntes Místicas"), "Domínio do Destino")
     )
     private val arenas = listOf(
         Arena("Templo Celeste", Color.rgb(20, 35, 75), Color.rgb(46, 55, 76), Color.rgb(73, 164, 205)),
@@ -65,6 +85,7 @@ private class FighterGameView(context: Context) : View(context) {
     private var screen = "home"
     private var mode = "CPU"
     private var playerChoice = 0
+    private var rosterPage = 0
     private var enemyChoice = 1
     private var arenaChoice = 0
     private var x1 = 260f
@@ -169,18 +190,27 @@ private class FighterGameView(context: Context) : View(context) {
     private fun drawCharacterSelect(c: Canvas) {
         buttons.clear(); c.drawColor(Color.rgb(9, 13, 24))
         text(c, "ESCOLHE O TEU LUTADOR", 480f, 55f, 32f, Color.WHITE, true)
-        fighters.forEachIndexed { i, f ->
-            val x = 52f + i * 220f
-            val selected = i == playerChoice
-            round(c, x, 100f, 190f, 300f, 12f, if (selected) Color.rgb(52, 66, 92) else Color.rgb(23, 29, 43))
-            if (selected) { color(Color.rgb(245, 184, 68)); p.style = Paint.Style.STROKE; p.strokeWidth = 3f; c.drawRoundRect(x,100f,x+190f,400f,12f,12f,p); p.style=Paint.Style.FILL }
-            drawFighter(c, x + 95f, 310f, f, 0f, "idle", false, 0f, true)
-            text(c, f.name, x + 95f, 355f, 22f, Color.WHITE, true)
-            text(c, f.title, x + 95f, 379f, 14f, Color.LTGRAY, true)
-            button(c, "pick$i", if (selected) "Selecionado" else "Escolher", x + 24f, 415f, 142f, 40f, if (selected) Color.rgb(209, 157, 55) else Color.rgb(69, 112, 163))
+        val pageCount = (fighters.size + 3) / 4
+        val first = rosterPage * 4
+        for (slot in 0 until 4) {
+            val i = first + slot
+            if (i < fighters.size) {
+                val f = fighters[i]
+                val x = 52f + slot * 220f
+                val selected = i == playerChoice
+                round(c, x, 100f, 190f, 300f, 12f, if (selected) Color.rgb(52, 66, 92) else Color.rgb(23, 29, 43))
+                if (selected) { color(Color.rgb(245, 184, 68)); p.style = Paint.Style.STROKE; p.strokeWidth = 3f; c.drawRoundRect(x,100f,x+190f,400f,12f,12f,p); p.style=Paint.Style.FILL }
+                drawFighter(c, x + 95f, 310f, f, 0f, "idle", false, 0f, true)
+                text(c, f.name, x + 95f, 355f, 19f, Color.WHITE, true)
+                text(c, f.title, x + 95f, 379f, 14f, Color.LTGRAY, true)
+                button(c, "pick$slot", if (selected) "Selecionado" else "Escolher", x + 24f, 415f, 142f, 40f, if (selected) Color.rgb(209, 157, 55) else Color.rgb(69, 112, 163))
+            }
         }
+        text(c, "Página ${rosterPage + 1}/$pageCount", 480f, 455f, 16f, Color.LTGRAY, true)
+        button(c, "pagePrev", "◀", 330f, 475f, 70f, 44f, Color.rgb(67, 105, 157))
         button(c, "back", "Voltar", 55f, 475f, 150f, 44f)
-        button(c, "next", "Continuar", 745f, 475f, 160f, 44f, Color.rgb(54, 150, 116))
+        button(c, "pageNext", "▶", 415f, 475f, 70f, 44f, Color.rgb(67, 105, 157))
+        button(c, "next", "Continuar", 745f, 475f, 160f, 44f)
     }
     private fun drawArenaSelect(c: Canvas) {
         buttons.clear(); c.drawColor(Color.rgb(8, 12, 21))
@@ -434,7 +464,9 @@ private class FighterGameView(context: Context) : View(context) {
                 }
                 screen = if (mode == "CAMPANHA") "campaign" else "select"
             }
-            key.startsWith("pick") -> playerChoice = key.removePrefix("pick").toInt()
+            key.startsWith("pick") -> playerChoice = rosterPage * 4 + key.removePrefix("pick").toInt()
+            key == "pagePrev" -> rosterPage = max(0, rosterPage - 1)
+            key == "pageNext" -> rosterPage = min((fighters.size - 1) / 4, rosterPage + 1)
             key == "next" -> { enemyChoice = (playerChoice + 1) % fighters.size; screen = "arena" }
             key.startsWith("arena") -> arenaChoice = key.removePrefix("arena").toInt()
             key == "start" -> { resetBattle(); screen = "battle" }
