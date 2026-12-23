@@ -1,167 +1,456 @@
 package com.pixelbattle.local
 
-import android.content.pm.ActivityInfo
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import kotlin.random.Random
+import android.app.Activity
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.os.Build
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
 
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
+class MainActivity : Activity() {
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        setContent { PixelBattleApp() }
-    }
-}
-
-@Composable
-private fun PixelBattleApp() {
-    var screen by remember { mutableStateOf("home") }
-    var selectedMode by remember { mutableStateOf("Batalha contra CPU") }
-    var chapter by remember { mutableIntStateOf(1) }
-    var p1Hp by remember { mutableIntStateOf(100) }
-    var p2Hp by remember { mutableIntStateOf(100) }
-    var energy by remember { mutableIntStateOf(0) }
-    var message by remember { mutableStateOf("Escolhe um modo para começar.") }
-
-    fun startBattle(mode: String) {
-        selectedMode = mode
-        p1Hp = 100
-        p2Hp = 100
-        energy = 0
-        message = "Combate iniciado: $mode"
-        screen = "battle"
+        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        requestHighRefreshRate()
+        setContentView(FighterGameView(this))
     }
 
-    MaterialTheme(colorScheme = darkColorScheme(
-        primary = Color(0xFFEF4444),
-        background = Color(0xFF090B10),
-        surface = Color(0xFF171B24)
-    )) {
-        Surface(Modifier.fillMaxSize(), color = Color(0xFF090B10)) {
-            when (screen) {
-                "home" -> {
-                    Row(
-                        Modifier.fillMaxSize().padding(22.dp),
-                        horizontalArrangement = Arrangement.spacedBy(24.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("PIXEL BATTLE", style = MaterialTheme.typography.displaySmall, color = Color.White)
-                            Text("Luta 2D • Pixel art • Ecrã horizontal", color = Color.LightGray)
-                            Text("Escolhe o teu modo de jogo", color = Color.White, style = MaterialTheme.typography.titleMedium)
-                        }
-                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ModeButton("Batalha contra CPU") { startBattle("Batalha contra CPU") }
-                            ModeButton("Batalha local 1 contra 1") { startBattle("Batalha local 1 contra 1") }
-                            ModeButton("Multiplayer por Wi-Fi") { screen = "wifi" }
-                            ModeButton("Torneio (até 8 jogadores)") { screen = "tournament" }
-                            ModeButton("Treino") { startBattle("Treino") }
-                            ModeButton("História / Campanha") { screen = "campaign" }
-                        }
-                    }
-                }
-                "campaign" -> {
-                    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("MODO HISTÓRIA", style = MaterialTheme.typography.headlineMedium, color = Color.White)
-                        Text("Escolhe um capítulo da campanha.", color = Color.LightGray)
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            (1..5).forEach { n ->
-                                OutlinedButton(onClick = { chapter = n }) { Text("Capítulo $n") }
-                            }
-                        }
-                        Text("Capítulo selecionado: $chapter", color = Color.White)
-                        Text("Protótipo de campanha: os capítulos ainda não têm narrativa, cenas ou adversários próprios.", color = Color(0xFFFBBF24))
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Button(onClick = { startBattle("Campanha • Capítulo $chapter") }) { Text("Iniciar capítulo") }
-                            OutlinedButton(onClick = { screen = "home" }) { Text("Voltar") }
-                        }
-                    }
-                }
-                "battle" -> {
-                    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("PIXEL BATTLE", color = Color.White, style = MaterialTheme.typography.headlineMedium)
-                            Text(selectedMode, color = Color(0xFFFCA5A5))
-                        }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                            HealthPanel("JOGADOR 1", p1Hp, Modifier.weight(1f))
-                            HealthPanel(if (selectedMode == "Batalha contra CPU") "CPU" else "JOGADOR 2", p2Hp, Modifier.weight(1f))
-                        }
-                        Text(message, color = Color.LightGray)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Controlos P1", color = Color.White)
-                                Button(onClick = { p2Hp = (p2Hp - 8).coerceAtLeast(0); energy = (energy + 15).coerceAtMost(100); message = "Jogador 1 acertou um golpe." }) { Text("Soco") }
-                                Button(onClick = { p2Hp = (p2Hp - 12).coerceAtLeast(0); energy = (energy + 20).coerceAtMost(100); message = "Jogador 1 acertou um pontapé." }) { Text("Pontapé") }
-                                Button(onClick = { if (energy >= 50) { p2Hp = (p2Hp - 25).coerceAtLeast(0); energy -= 50; message = "Ataque especial!" } else message = "Energia insuficiente (mínimo 50)." }) { Text("Especial") }
-                            }
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Energia: $energy%", color = Color.White)
-                                Button(onClick = { p1Hp = 100; p2Hp = 100; energy = 0; message = "Combate reiniciado." }) { Text("Reiniciar") }
-                                OutlinedButton(onClick = { screen = "home" }) { Text("Menu principal") }
-                            }
-                            if (selectedMode == "Batalha local 1 contra 1") {
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text("Controlos P2", color = Color.White)
-                                    Button(onClick = { p1Hp = (p1Hp - 8).coerceAtLeast(0); message = "Jogador 2 acertou um golpe." }) { Text("Soco P2") }
-                                    Button(onClick = { p1Hp = (p1Hp - 12).coerceAtLeast(0); message = "Jogador 2 acertou um pontapé." }) { Text("Pontapé P2") }
-                                }
-                            }
-                        }
-                        if (p1Hp == 0 || p2Hp == 0) {
-                            Text(if (p1Hp == 0) "Jogador 2 venceu!" else "Jogador 1 venceu!", color = Color(0xFF86EFAC))
-                        }
-                    }
-                }
-                "wifi" -> {
-                    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("MULTIPLAYER LOCAL POR WI-FI", style = MaterialTheme.typography.headlineMedium, color = Color.White)
-                        Text("Liga os dispositivos à mesma rede Wi-Fi ou hotspot. Não é necessário internet.", color = Color.LightGray)
-                        Text("A descoberta de salas, entrada de convidados e sincronização dos combates ainda precisam de implementação.", color = Color(0xFFFBBF24))
-                        Button(onClick = { startBattle("Demonstração de batalha Wi-Fi") }) { Text("Ver demonstração de combate") }
-                        OutlinedButton(onClick = { screen = "home" }) { Text("Voltar") }
-                    }
-                }
-                "tournament" -> {
-                    var draws by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
-                    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("TORNEIO • 8 JOGADORES", style = MaterialTheme.typography.headlineMedium, color = Color.White)
-                        Text("Sorteio aleatório das quartas de final.", color = Color.LightGray)
-                        Button(onClick = {
-                            val shuffled = (1..8).map { "Jogador $it" }.shuffled(Random.Default)
-                            draws = (0..3).map { shuffled[it * 2] to shuffled[it * 2 + 1] }
-                        }) { Text("Sortear confrontos") }
-                        draws.forEachIndexed { i, pair ->
-                            Text("Quarta de final ${i + 1}: ${pair.first} vs ${pair.second}", color = Color.White)
-                        }
-                        Text("O avanço automático dos vencedores até à final ainda será implementado.", color = Color(0xFFFBBF24))
-                        OutlinedButton(onClick = { screen = "home" }) { Text("Voltar") }
-                    }
-                }
+    private fun requestHighRefreshRate() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val modes = windowManager.defaultDisplay.supportedModes
+            val best = modes.filter { it.physicalWidth >= 800 }.maxByOrNull { it.refreshRate }
+            if (best != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val params = window.attributes
+                params.preferredDisplayModeId = best.modeId
+                window.attributes = params
             }
         }
     }
 }
 
-@Composable
-private fun ModeButton(label: String, onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(label) }
-}
+private data class Fighter(
+    val name: String, val title: String, val main: Int, val dark: Int,
+    val energy: Int, val speed: Float, val power: Int,
+    val skillNames: List<String>, val ultimateName: String
+)
 
-@Composable
-private fun HealthPanel(name: String, hp: Int, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("$name  $hp/100", color = Color.White)
-        LinearProgressIndicator(progress = { hp / 100f }, modifier = Modifier.fillMaxWidth())
+private data class Arena(val name: String, val sky: Int, val floor: Int, val accent: Int)
+
+private class FighterGameView(context: Context) : View(context) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val fighters = listOf(
+        Fighter("AURION", "Guardiao Solar", Color.rgb(245, 177, 48), Color.rgb(112, 51, 31), Color.YELLOW, 4.1f, 9,
+            listOf("Rajada Solar", "Punho Meteoro", "Escudo de Luz"), "Colapso Estelar"),
+        Fighter("NYX", "Sombra Veloz", Color.rgb(119, 91, 205), Color.rgb(39, 31, 79), Color.rgb(188, 126, 255), 5.0f, 8,
+            listOf("Corte Sombrio", "Passo Fantasma", "Orbes Noturnos"), "Eclipse Total"),
+        Fighter("KAIRO", "Punho Draconico", Color.rgb(47, 177, 155), Color.rgb(24, 74, 76), Color.rgb(92, 255, 216), 4.4f, 10,
+            listOf("Onda Draconica", "Garra Celeste", "Vento Cortante"), "Dragao Ascendente"),
+        Fighter("VULKAN", "Titã de Brasa", Color.rgb(220, 77, 59), Color.rgb(91, 35, 33), Color.rgb(255, 137, 65), 3.5f, 12,
+            listOf("Punho de Magma", "Chuva de Brasas", "Muralha Ignea"), "Nucleo Vulcanico")
+    )
+    private val arenas = listOf(
+        Arena("Templo Celeste", Color.rgb(20, 35, 75), Color.rgb(46, 55, 76), Color.rgb(73, 164, 205)),
+        Arena("Ruinas Neon", Color.rgb(38, 19, 58), Color.rgb(38, 38, 55), Color.rgb(218, 79, 201)),
+        Arena("Deserto Rubro", Color.rgb(103, 43, 39), Color.rgb(77, 49, 43), Color.rgb(255, 167, 77))
+    )
+    private val buttons = mutableMapOf<String, RectF>()
+    private var screen = "home"
+    private var mode = "CPU"
+    private var playerChoice = 0
+    private var enemyChoice = 1
+    private var arenaChoice = 0
+    private var x1 = 260f
+    private var x2 = 700f
+    private var hp1 = 100f
+    private var hp2 = 100f
+    private var energy1 = 0f
+    private var energy2 = 0f
+    private var jump1 = 0f
+    private var jump2 = 0f
+    private var block1 = false
+    private var block2 = false
+    private var action1 = "idle"
+    private var action2 = "idle"
+    private var actionFrame1 = 0f
+    private var actionFrame2 = 0f
+    private var frameClock = SystemClock.elapsedRealtimeNanos()
+    private var cpuClock = 0f
+    private var message = "Escolhe um modo para começar"
+    private var winner = ""
+    private var activePointers = mutableMapOf<Int, String>()
+    private var tournamentRound = 0
+    private var campaignLevel = 1
+    private var paused = false
+
+    init {
+        isFocusable = true
+        setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val sx = width / 960f
+        val sy = height / 540f
+        canvas.save()
+        canvas.scale(sx, sy)
+        val now = SystemClock.elapsedRealtimeNanos()
+        val dt = min(0.04f, (now - frameClock) / 1_000_000_000f).coerceAtLeast(0f)
+        frameClock = now
+        if (screen == "battle" && !paused && winner.isEmpty()) updateGame(dt)
+        when (screen) {
+            "home" -> drawHome(canvas)
+            "select" -> drawCharacterSelect(canvas)
+            "arena" -> drawArenaSelect(canvas)
+            "battle" -> drawBattle(canvas)
+            "tournament" -> drawTournament(canvas)
+            "campaign" -> drawCampaign(canvas)
+            "wifi" -> drawWifi(canvas)
+        }
+        canvas.restore()
+        postInvalidateOnAnimation()
+    }
+
+    private fun color(c: Int) { p.color = c; p.style = Paint.Style.FILL; p.alpha = 255 }
+    private fun rect(c: Canvas, x: Float, y: Float, w: Float, h: Float, col: Int) {
+        color(col); c.drawRect(x, y, x + w, y + h, p)
+    }
+    private fun round(c: Canvas, x: Float, y: Float, w: Float, h: Float, r: Float, col: Int) {
+        color(col); c.drawRoundRect(x, y, x + w, y + h, r, r, p)
+    }
+    private fun text(c: Canvas, value: String, x: Float, y: Float, size: Float = 20f, col: Int = Color.WHITE, center: Boolean = false) {
+        color(col); p.textSize = size; p.typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
+        p.textAlign = if (center) Paint.Align.CENTER else Paint.Align.LEFT
+        c.drawText(value, x, y, p)
+    }
+    private fun button(c: Canvas, id: String, label: String, x: Float, y: Float, w: Float, h: Float, accent: Int = Color.rgb(190, 55, 62)) {
+        val r = RectF(x, y, x + w, y + h)
+        buttons[id] = r
+        round(c, x, y, w, h, 8f, Color.rgb(23, 29, 43))
+        color(accent); p.style = Paint.Style.STROKE; p.strokeWidth = 2f; c.drawRoundRect(r, 8f, 8f, p); p.style = Paint.Style.FILL
+        text(c, label, x + w / 2f, y + h / 2f + 7f, 17f, Color.WHITE, true)
+    }
+    private fun background(c: Canvas, arena: Arena) {
+        c.drawColor(arena.sky)
+        for (i in 0..7) {
+            val xx = i * 145f
+            rect(c, xx, 150f + (i % 3) * 18f, 70f, 210f, blend(arena.sky, Color.BLACK, 0.18f))
+            rect(c, xx + 12f, 174f + (i % 3) * 18f, 8f, 8f, arena.accent)
+            rect(c, xx + 42f, 205f + (i % 3) * 18f, 8f, 8f, arena.accent)
+        }
+        rect(c, 0f, 365f, 960f, 175f, arena.floor)
+        rect(c, 0f, 365f, 960f, 5f, arena.accent)
+        for (i in 0..18) rect(c, i * 54f, 420f + (i % 2) * 25f, 2f, 85f, blend(arena.floor, Color.WHITE, 0.12f))
+    }
+    private fun blend(a: Int, b: Int, t: Float): Int {
+        val u = t.coerceIn(0f, 1f)
+        return Color.rgb((Color.red(a) * (1-u) + Color.red(b) * u).toInt(), (Color.green(a) * (1-u) + Color.green(b) * u).toInt(), (Color.blue(a) * (1-u) + Color.blue(b) * u).toInt())
+    }
+    private fun drawHome(c: Canvas) {
+        buttons.clear()
+        c.drawColor(Color.rgb(8, 11, 20))
+        for (i in 0..13) rect(c, i * 75f, 0f, 1f, 540f, Color.rgb(20, 27, 43))
+        text(c, "PIXEL", 72f, 165f, 76f, Color.WHITE)
+        text(c, "BATTLE", 72f, 235f, 76f, Color.rgb(245, 83, 76))
+        text(c, "LOCAL", 78f, 278f, 25f, Color.LTGRAY)
+        text(c, "LUTA 2D • PIXEL ART • ECRÃ HORIZONTAL", 78f, 330f, 17f, Color.LTGRAY)
+        val opts = listOf("Batalha contra CPU", "1 contra 1 local", "Treino", "Campanha", "Torneio 8 jogadores", "Multiplayer Wi-Fi")
+        opts.forEachIndexed { i, label -> button(c, "mode$i", label, 520f, 65f + i * 67f, 350f, 50f, if (i == 0) Color.rgb(229, 72, 72) else Color.rgb(67, 105, 157)) }
+        text(c, "ALVO: 120 FPS • ANIMAÇÕES DE 30 FRAMES", 78f, 475f, 18f, Color.rgb(119, 220, 191))
+        text(c, "Versão de desenvolvimento jogável", 78f, 505f, 15f, Color.LTGRAY)
+    }
+    private fun drawCharacterSelect(c: Canvas) {
+        buttons.clear(); c.drawColor(Color.rgb(9, 13, 24))
+        text(c, "ESCOLHE O TEU LUTADOR", 480f, 55f, 32f, Color.WHITE, true)
+        fighters.forEachIndexed { i, f ->
+            val x = 52f + i * 220f
+            val selected = i == playerChoice
+            round(c, x, 100f, 190f, 300f, 12f, if (selected) Color.rgb(52, 66, 92) else Color.rgb(23, 29, 43))
+            if (selected) { color(Color.rgb(245, 184, 68)); p.style = Paint.Style.STROKE; p.strokeWidth = 3f; c.drawRoundRect(x,100f,x+190f,400f,12f,12f,p); p.style=Paint.Style.FILL }
+            drawFighter(c, x + 95f, 310f, f, 0f, "idle", false, 0f, true)
+            text(c, f.name, x + 95f, 355f, 22f, Color.WHITE, true)
+            text(c, f.title, x + 95f, 379f, 14f, Color.LTGRAY, true)
+            button(c, "pick$i", if (selected) "Selecionado" else "Escolher", x + 24f, 415f, 142f, 40f, if (selected) Color.rgb(209, 157, 55) else Color.rgb(69, 112, 163))
+        }
+        button(c, "back", "Voltar", 55f, 475f, 150f, 44f)
+        button(c, "next", "Continuar", 745f, 475f, 160f, 44f, Color.rgb(54, 150, 116))
+    }
+    private fun drawArenaSelect(c: Canvas) {
+        buttons.clear(); c.drawColor(Color.rgb(8, 12, 21))
+        text(c, "ESCOLHE O CENÁRIO", 480f, 55f, 34f, Color.WHITE, true)
+        arenas.forEachIndexed { i, a ->
+            val x = 65f + i * 290f
+            round(c, x, 110f, 245f, 260f, 12f, a.sky)
+            rect(c, x, 275f, 245f, 95f, a.floor)
+            rect(c, x, 275f, 245f, 5f, a.accent)
+            for (j in 0..4) rect(c, x + 25f + j * 48f, 180f + (j%2)*20f, 18f, 95f, blend(a.sky, Color.BLACK, .25f))
+            text(c, a.name, x + 122f, 340f, 19f, Color.WHITE, true)
+            button(c, "arena$i", if (arenaChoice == i) "Selecionado" else "Selecionar", x + 48f, 390f, 150f, 43f)
+        }
+        button(c, "back", "Voltar", 55f, 475f, 150f, 44f)
+        button(c, "start", "COMEÇAR LUTA", 700f, 475f, 205f, 44f, Color.rgb(54, 150, 116))
+    }
+    private fun drawBattle(c: Canvas) {
+        buttons.clear()
+        background(c, arenas[arenaChoice])
+        text(c, fighters[playerChoice].name, 40f, 38f, 20f)
+        text(c, fighters[enemyChoice].name, 920f, 38f, 20f, Color.WHITE, true)
+        round(c, 40f, 52f, 380f, 20f, 6f, Color.rgb(56, 24, 32))
+        round(c, 540f, 52f, 380f, 20f, 6f, Color.rgb(56, 24, 32))
+        round(c, 40f, 52f, 380f * hp1 / 100f, 20f, 6f, Color.rgb(75, 220, 132))
+        round(c, 540f + 380f * (1f - hp2 / 100f), 52f, 380f * hp2 / 100f, 20f, 6f, Color.rgb(75, 220, 132))
+        text(c, "ENERGIA " + energy1.toInt() + "%", 42f, 91f, 15f, Color.YELLOW)
+        text(c, "ENERGIA " + energy2.toInt() + "%", 918f, 91f, 15f, Color.YELLOW, true)
+        drawFighter(c, x1, 365f - jump1, fighters[playerChoice], actionFrame1, action1, block1, 1f, true)
+        drawFighter(c, x2, 365f - jump2, fighters[enemyChoice], actionFrame2, action2, block2, -1f, false)
+        text(c, message, 480f, 132f, 18f, Color.WHITE, true)
+        if (mode == "CPU") text(c, "CPU", 480f, 157f, 13f, Color.LTGRAY, true) else text(c, "JOGADOR 2", 480f, 157f, 13f, Color.LTGRAY, true)
+        button(c, "left", "◀", 22f, 430f, 58f, 65f, Color.rgb(63, 104, 154))
+        button(c, "right", "▶", 88f, 430f, 58f, 65f, Color.rgb(63, 104, 154))
+        button(c, "jump", "SALTO", 155f, 430f, 78f, 65f, Color.rgb(63, 104, 154))
+        button(c, "block", "DEFESA", 242f, 430f, 82f, 65f, Color.rgb(63, 104, 154))
+        button(c, "punch", "SOCO", 610f, 430f, 70f, 65f)
+        button(c, "kick", "PONTAPÉ", 686f, 430f, 82f, 65f)
+        button(c, "s1", "ESPECIAL 1", 774f, 430f, 76f, 65f, Color.rgb(118, 78, 177))
+        button(c, "s2", "ESPECIAL 2", 855f, 430f, 76f, 65f, Color.rgb(118, 78, 177))
+        button(c, "s3", "ESP. 3", 774f, 500f, 76f, 35f, Color.rgb(118, 78, 177))
+        button(c, "ult", "ULTIMATE", 855f, 500f, 76f, 35f, Color.rgb(203, 133, 39))
+        button(c, "menu", "MENU", 345f, 455f, 90f, 48f, Color.rgb(74, 83, 103))
+        button(c, "pause", if (paused) "RETOMAR" else "PAUSA", 445f, 455f, 105f, 48f, Color.rgb(74, 83, 103))
+        if (winner.isNotEmpty()) {
+            round(c, 300f, 185f, 360f, 150f, 18f, Color.rgb(9, 13, 24))
+            text(c, winner, 480f, 240f, 34f, Color.rgb(255, 222, 130), true)
+            button(c, "again", "JOGAR NOVAMENTE", 330f, 270f, 145f, 45f, Color.rgb(54, 150, 116))
+            button(c, "home", "MENU", 485f, 270f, 125f, 45f)
+        }
+    }
+
+    private fun drawFighter(c: Canvas, x: Float, ground: Float, f: Fighter, frame: Float, action: String, blocking: Boolean, facing: Float, big: Boolean) {
+        val scale = if (big) 1.0f else 1.0f
+        val t = (frame % 30f) / 30f
+        val wave = sin(t * 6.28318f)
+        val idle = if (action == "idle") wave * 2.2f else 0f
+        val run = if (action == "walk") sin(t * 12.566f) * 10f else 0f
+        val jump = if (action == "jump") -abs(sin(t * 3.14159f)) * 12f else 0f
+        val attack = if (action == "punch" || action.startsWith("skill") || action == "ultimate") sin(t * 3.14159f) else 0f
+        val kick = if (action == "kick") sin(t * 3.14159f) else 0f
+        val cx = x
+        val top = ground - 104f + idle + jump
+        val skin = Color.rgb(242, 190, 147)
+        val facingDir = facing
+        // Pixel shadow and boots
+        round(c, cx - 32f, ground - 5f, 64f, 9f, 4f, Color.argb(100, 0, 0, 0))
+        rect(c, cx - 23f + run, ground - 20f, 20f, 15f, f.dark)
+        rect(c, cx + 3f - run, ground - 20f, 22f, 15f, f.dark)
+        // Legs animate independently
+        rect(c, cx - 19f + run, ground - 48f + jump, 15f, 31f, f.main)
+        rect(c, cx + 5f - run, ground - 48f + jump, 15f, 31f, f.main)
+        rect(c, cx - 21f + run, ground - 22f, 20f, 8f, f.dark)
+        rect(c, cx + 3f - run, ground - 22f, 23f, 8f, f.dark)
+        // Torso and belt
+        rect(c, cx - 25f, top + 32f, 50f, 43f, f.main)
+        rect(c, cx - 25f, top + 66f, 50f, 8f, f.dark)
+        rect(c, cx - 6f, top + 35f, 12f, 31f, blend(f.main, Color.WHITE, .24f))
+        // Head, hair and eyes
+        rect(c, cx - 17f, top + 3f, 34f, 30f, skin)
+        rect(c, cx - 19f, top - 2f, 38f, 12f, f.dark)
+        rect(c, cx - 18f, top + 5f, 8f, 8f, f.dark)
+        rect(c, cx + 10f, top + 5f, 8f, 8f, f.dark)
+        rect(c, cx + 5f * facingDir, top + 17f, 6f, 4f, Color.WHITE)
+        rect(c, cx + 7f * facingDir, top + 18f, 3f, 3f, Color.BLACK)
+        // Arms have separate animated positions
+        val armY = top + 43f
+        val reach = attack * 38f * facingDir
+        val guard = if (blocking) 18f else 0f
+        rect(c, cx - 34f, armY + wave * 2f, 13f, 28f, f.dark)
+        rect(c, cx - 38f, armY + 21f + wave * 2f, 17f, 13f, skin)
+        rect(c, cx + 21f, armY - guard - attack * 4f, 13f, 28f, f.dark)
+        rect(c, cx + 24f + reach, armY + 17f - guard, 18f, 13f, skin)
+        if (blocking) {
+            color(f.energy); p.style = Paint.Style.STROKE; p.strokeWidth = 4f
+            c.drawArc(cx - 48f, top + 18f, cx + 48f, top + 105f, 205f, 130f, false, p); p.style = Paint.Style.FILL
+        }
+        if (action.startsWith("skill") || action == "ultimate") {
+            val radius = 12f + attack * 24f
+            color(f.energy); c.drawCircle(cx + 44f * facingDir + reach, top + 62f, radius, p)
+            color(Color.argb(100, 255, 255, 255)); c.drawCircle(cx + 44f * facingDir + reach, top + 62f, radius * .55f, p)
+        }
+        if (kick > 0f) {
+            rect(c, cx + 12f * facingDir, ground - 54f + jump, 42f * kick, 12f, f.main)
+            rect(c, cx + 46f * facingDir * kick, ground - 54f + jump, 12f, 12f, f.dark)
+        }
+        if (action == "ultimate" && attack > .65f) {
+            color(Color.argb(100, Color.red(f.energy), Color.green(f.energy), Color.blue(f.energy)))
+            c.drawCircle(cx + 40f * facingDir, ground - 68f, 55f * attack, p)
+        }
+    }
+
+    private fun updateGame(dt: Float) {
+        val f1 = fighters[playerChoice]
+        val f2 = fighters[enemyChoice]
+        val step = dt * 120f
+        actionFrame1 = (actionFrame1 + step) % 30f
+        actionFrame2 = (actionFrame2 + step) % 30f
+        if (activePointers.values.contains("left")) { x1 = max(55f, x1 - f1.speed * step); action1 = "walk" }
+        else if (activePointers.values.contains("right")) { x1 = min(905f, x1 + f1.speed * step); action1 = "walk" }
+        else if (action1 == "walk") action1 = "idle"
+        if (activePointers.values.contains("jump")) { jump1 = min(105f, jump1 + 9f * step) }
+        else jump1 = max(0f, jump1 - 7f * step)
+        block1 = activePointers.values.contains("block")
+        if (block1) action1 = "block" else if (action1 == "block") action1 = "idle"
+        if (mode == "CPU" && winner.isEmpty()) {
+            cpuClock += step
+            if (cpuClock > 38f) {
+                cpuClock = 0f
+                if (abs(x2 - x1) > 130f) { x2 += if (x1 > x2) 28f else -28f; action2 = "walk" }
+                else {
+                    action2 = if (energy2 > 80f) "skill3" else if (SystemClock.uptimeMillis() % 3L == 0L) "kick" else "punch"
+                    actionFrame2 = 0f
+                    if (!block1 && jump1 < 20f) hp1 = max(0f, hp1 - if (action2 == "kick") 7f else 5f)
+                    energy2 = min(100f, energy2 + 7f)
+                }
+            }
+        }
+        if (actionFrame1 >= 29f && action1 != "walk" && action1 != "idle" && action1 != "block") action1 = "idle"
+        if (actionFrame2 >= 29f && action2 != "walk" && action2 != "idle" && action2 != "block") action2 = "idle"
+        if (hp1 <= 0f) winner = fighters[enemyChoice].name + " VENCEU!"
+        if (hp2 <= 0f) winner = fighters[playerChoice].name + " VENCEU!"
+    }
+    private fun perform(action: String) {
+        if (winner.isNotEmpty() || paused) return
+        val dist = abs(x1 - x2)
+        when (action) {
+            "punch", "kick" -> {
+                action1 = action; actionFrame1 = 0f
+                if (dist < 155f && jump2 < 45f && !block2) {
+                    hp2 = max(0f, hp2 - (if (action == "kick") 13f else 9f) - fighters[playerChoice].power * .35f)
+                    energy1 = min(100f, energy1 + 13f)
+                    message = if (action == "kick") "Pontapé certeiro!" else "Soco certeiro!"
+                } else { energy1 = min(100f, energy1 + 5f); message = "Ataque no ar!" }
+            }
+            "s1", "s2", "s3" -> {
+                if (energy1 >= 25f) {
+                    energy1 -= 25f; action1 = "skill" + action.last(); actionFrame1 = 0f
+                    if (dist < 260f && !block2) hp2 = max(0f, hp2 - (17f + fighters[playerChoice].power))
+                    message = fighters[playerChoice].skillNames[action.last().digitToInt() - 1] + "!"
+                } else message = "Precisas de 25% de energia."
+            }
+            "ult" -> {
+                if (energy1 >= 100f) {
+                    energy1 = 0f; action1 = "ultimate"; actionFrame1 = 0f
+                    if (dist < 340f && !block2) hp2 = max(0f, hp2 - 42f)
+                    message = fighters[playerChoice].ultimateName + "!"
+                } else message = "Ultimate requer energia a 100%."
+            }
+        }
+    }
+
+    private fun drawTournament(c: Canvas) {
+        buttons.clear(); c.drawColor(Color.rgb(9, 13, 24))
+        text(c, "TORNEIO LOCAL • 8 PARTICIPANTES", 480f, 65f, 30f, Color.WHITE, true)
+        text(c, "Estrutura: Quartas de final → Semifinais → Final", 480f, 110f, 20f, Color.LTGRAY, true)
+        val labels = listOf("QF 1", "QF 2", "QF 3", "QF 4", "SEMIFINAL 1", "SEMIFINAL 2", "FINAL")
+        labels.forEachIndexed { i, s ->
+            val x = if (i < 4) 65f + i * 215f else if (i < 6) 265f + (i - 4) * 245f else 405f
+            val y = if (i < 4) 190f else if (i < 6) 300f else 410f
+            button(c, "round$i", s, x, y, 170f, 48f, Color.rgb(72, 111, 160))
+        }
+        text(c, "Quadro de torneio ilustrativo; partidas entre dispositivos ainda não estão ligadas.", 480f, 485f, 15f, Color.YELLOW, true)
+        button(c, "back", "VOLTAR", 35f, 475f, 120f, 42f)
+    }
+    private fun drawCampaign(c: Canvas) {
+        buttons.clear(); c.drawColor(Color.rgb(13, 17, 29))
+        text(c, "CAMPANHA • CRÓNICAS DOS QUATRO REINOS", 480f, 65f, 29f, Color.WHITE, true)
+        val names = listOf("O Despertar Solar", "Sombras em Movimento", "O Desafio Draconico", "O Coração de Magma", "A Batalha Final")
+        names.forEachIndexed { i, name -> button(c, "chapter$i", "CAP. " + (i+1) + "  " + name, 280f, 115f + i * 65f, 400f, 48f, if (campaignLevel == i+1) Color.rgb(191, 135, 54) else Color.rgb(70, 105, 150)) }
+        button(c, "back", "VOLTAR", 35f, 475f, 120f, 42f)
+    }
+    private fun drawWifi(c: Canvas) {
+        buttons.clear(); c.drawColor(Color.rgb(9, 13, 24))
+        text(c, "MULTIPLAYER LOCAL WI-FI", 480f, 75f, 32f, Color.WHITE, true)
+        text(c, "Modo de rede planeado para hotspot ou router local, sem dados móveis.", 480f, 150f, 18f, Color.LTGRAY, true)
+        text(c, "A sala real, descoberta de anfitrião e sincronização de 8 dispositivos", 480f, 195f, 17f, Color.YELLOW, true)
+        text(c, "ainda precisam de implementação e testes entre telemóveis.", 480f, 225f, 17f, Color.YELLOW, true)
+        button(c, "back", "VOLTAR", 380f, 330f, 200f, 55f)
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val sx = width / 960f
+        val sy = height / 540f
+        val x = event.x / sx
+        val y = event.y / sy
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                val index = event.actionIndex
+                val id = event.getPointerId(index)
+                val px = event.getX(index) / sx
+                val py = event.getY(index) / sy
+                if (screen == "battle") {
+                    val key = buttons.entries.firstOrNull { it.value.contains(px, py) }?.key
+                    if (key != null) {
+                        activePointers[id] = key
+                        handleBattleKey(key)
+                    }
+                } else {
+                    val key = buttons.entries.firstOrNull { it.value.contains(px, py) }?.key
+                    if (key != null) handleMenuKey(key)
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
+                val id = event.getPointerId(event.actionIndex.coerceAtMost(event.pointerCount - 1))
+                activePointers.remove(id)
+            }
+        }
+        invalidate()
+        return true
+    }
+    private fun handleBattleKey(key: String) {
+        when (key) {
+            "punch", "kick", "s1", "s2", "s3", "ult" -> perform(key)
+            "menu" -> { screen = "home"; winner = ""; activePointers.clear() }
+            "pause" -> paused = !paused
+            "again" -> resetBattle()
+            "home" -> { screen = "home"; winner = "" }
+            "left", "right", "jump", "block" -> Unit
+        }
+    }
+    private fun handleMenuKey(key: String) {
+        when {
+            key.startsWith("mode") -> {
+                mode = when (key) {
+                    "mode0" -> "CPU"
+                    "mode1" -> "LOCAL"
+                    "mode2" -> "TREINO"
+                    "mode3" -> "CAMPANHA"
+                    "mode4" -> { screen = "tournament"; return }
+                    else -> { screen = "wifi"; return }
+                }
+                screen = if (mode == "CAMPANHA") "campaign" else "select"
+            }
+            key.startsWith("pick") -> playerChoice = key.removePrefix("pick").toInt()
+            key == "next" -> { enemyChoice = (playerChoice + 1) % fighters.size; screen = "arena" }
+            key.startsWith("arena") -> arenaChoice = key.removePrefix("arena").toInt()
+            key == "start" -> { resetBattle(); screen = "battle" }
+            key.startsWith("chapter") -> {
+                campaignLevel = key.removePrefix("chapter").toInt() + 1
+                mode = "CAMPANHA"
+                enemyChoice = campaignLevel % fighters.size
+                screen = "arena"
+            }
+            key == "back" -> screen = when (screen) { "select" -> "home"; "arena" -> "select"; else -> "home" }
+        }
+    }
+    private fun resetBattle() {
+        hp1 = 100f; hp2 = 100f; energy1 = 0f; energy2 = 0f
+        x1 = 260f; x2 = 700f; jump1 = 0f; jump2 = 0f
+        action1 = "idle"; action2 = "idle"; actionFrame1 = 0f; actionFrame2 = 0f
+        winner = ""; message = "Combate iniciado!"; paused = false; cpuClock = 0f
     }
 }
