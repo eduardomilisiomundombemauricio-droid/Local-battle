@@ -14,14 +14,14 @@ class CampaignProgress(context: Context) {
         CampaignMission(4, "A Batalha Final", "O destino dos reinos será decidido neste combate.", "Conquista a vitória final.", 27, 5, 500)
     )
     fun unlockedMission(): Int = prefs.getInt("unlocked", 0).coerceIn(0, missions.lastIndex)
-    fun completedMissionIds(): Set<Int> = prefs.getStringSet("completed", emptySet())?.toSet() ?: emptySet()
+    fun completedMissionIds(): Set<Int> = prefs.getStringSet("completed", emptySet())?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet()
     fun coins(): Int = prefs.getInt("coins", 0)
     fun isUnlocked(id: Int): Boolean = id in missions.indices && id <= unlockedMission()
     @Synchronized fun complete(id: Int): Boolean {
         if (id !in missions.indices || !isUnlocked(id)) return false
         val done = completedMissionIds().toMutableSet()
         if (!done.add(id)) return false
-        prefs.edit().putStringSet("completed", done)
+        prefs.edit().putStringSet("completed", done.map { it.toString() }.toSet())
             .putInt("coins", coins() + missions[id].reward)
             .putInt("unlocked", maxOf(unlockedMission(), (id + 1).coerceAtMost(missions.lastIndex))).apply()
         return true
