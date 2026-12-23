@@ -46,6 +46,7 @@ private data class Arena(val name: String, val sky: Int, val floor: Int, val acc
 
 private class FighterGameView(context: Context) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val spriteSheets = SpriteSheetRepository(context)
     private val fighters = listOf(
         Fighter("THOR", "Trovão Ancestral", Color.rgb(235, 190, 65), Color.rgb(89, 72, 24), Color.rgb(255, 190, 100), 4.1f, 11, listOf("Martelo Celeste", "Arco de Raios", "Impacto Tempestuoso"), "Fúria do Trovão"),
         Fighter("STEVE ROGERS", "Sentinela", Color.rgb(65, 90, 160), Color.rgb(24, 34, 60), Color.rgb(255, 90, 160), 4.2f, 9, listOf("Arremesso de Escudo", "Contra-ataque", "Investida Tática"), "Última Resistência"),
@@ -184,7 +185,7 @@ private class FighterGameView(context: Context) : View(context) {
         text(c, "LUTA 2D • PIXEL ART • ECRÃ HORIZONTAL", 78f, 330f, 17f, Color.LTGRAY)
         val opts = listOf("Batalha contra CPU", "1 contra 1 local", "Treino", "Campanha", "Torneio 8 jogadores", "Multiplayer Wi-Fi")
         opts.forEachIndexed { i, label -> button(c, "mode$i", label, 520f, 65f + i * 67f, 350f, 50f, if (i == 0) Color.rgb(229, 72, 72) else Color.rgb(67, 105, 157)) }
-        text(c, "ALVO: 120 FPS • ANIMAÇÕES DE 30 FRAMES", 78f, 475f, 18f, Color.rgb(119, 220, 191))
+        text(c, "ALVO: 120 FPS • ANIMAÇÕES DE 60 FRAMES", 78f, 475f, 18f, Color.rgb(119, 220, 191))
         text(c, "Versão de desenvolvimento jogável", 78f, 505f, 15f, Color.LTGRAY)
     }
     private fun drawCharacterSelect(c: Canvas) {
@@ -277,7 +278,7 @@ private class FighterGameView(context: Context) : View(context) {
 
     private fun drawFighter(c: Canvas, x: Float, ground: Float, f: Fighter, frame: Float, action: String, blocking: Boolean, facing: Float, big: Boolean) {
         val scale = if (big) 1.0f else 1.0f
-        val t = (frame % 30f) / 30f
+        val t = (frame % 60f) / 60f
         val wave = sin(t * 6.28318f)
         val idle = if (action == "idle") wave * 2.2f else 0f
         val run = if (action == "walk") sin(t * 12.566f) * 10f else 0f
@@ -286,6 +287,23 @@ private class FighterGameView(context: Context) : View(context) {
         val kick = if (action == "kick") sin(t * 3.14159f) else 0f
         val cx = x
         val top = ground - 104f + idle + jump
+        val clip = when {
+            action == "walk" -> "run"
+            action == "block" -> "block"
+            action == "jump" -> "jump"
+            action == "punch" -> "punch"
+            action == "kick" -> "kick"
+            action == "ultimate" -> "ultimate"
+            action == "skill1" -> "special_1"
+            action == "skill2" -> "special_2"
+            action == "skill3" -> "special_3"
+            action == "hit" -> "hit"
+            action == "ko" -> "ko"
+            else -> "idle"
+        }
+        val spriteId = f.name.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
+        val spriteRect = RectF(cx - 58f, ground - 164f + jump, cx + 58f, ground + 2f)
+        if (spriteSheets.drawFrame(c, spriteId, clip, frame.toInt(), spriteRect, facing < 0f)) return
         val skin = Color.rgb(242, 190, 147)
         val facingDir = facing
         // Pixel shadow and boots
@@ -339,8 +357,8 @@ private class FighterGameView(context: Context) : View(context) {
         val f1 = fighters[playerChoice]
         val f2 = fighters[enemyChoice]
         val step = dt * 120f
-        actionFrame1 = (actionFrame1 + step) % 30f
-        actionFrame2 = (actionFrame2 + step) % 30f
+        actionFrame1 = (actionFrame1 + step) % 60f
+        actionFrame2 = (actionFrame2 + step) % 60f
         if (activePointers.values.contains("left")) { x1 = max(55f, x1 - f1.speed * step); action1 = "walk" }
         else if (activePointers.values.contains("right")) { x1 = min(905f, x1 + f1.speed * step); action1 = "walk" }
         else if (action1 == "walk") action1 = "idle"
@@ -353,7 +371,7 @@ private class FighterGameView(context: Context) : View(context) {
             else if (activePointers.values.contains("p2right")) { x2 = min(905f, x2 + f2.speed * step); action2 = "walk" }
             if (activePointers.values.contains("p2jump")) jump2 = min(105f, jump2 + 9f * step)
             else jump2 = max(0f, jump2 - 7f * step)
-            else if (action2 == "walk") action2 = "idle"
+            if (!activePointers.values.contains("p2left") && !activePointers.values.contains("p2right") && action2 == "walk") action2 = "idle"
             block2 = activePointers.values.contains("p2block")
             if (block2) action2 = "block" else if (action2 == "block") action2 = "idle"
         }
@@ -370,8 +388,8 @@ private class FighterGameView(context: Context) : View(context) {
                 }
             }
         }
-        if (actionFrame1 >= 29f && action1 != "walk" && action1 != "idle" && action1 != "block") action1 = "idle"
-        if (actionFrame2 >= 29f && action2 != "walk" && action2 != "idle" && action2 != "block") action2 = "idle"
+        if (actionFrame1 >= 59f && action1 != "walk" && action1 != "idle" && action1 != "block") action1 = "idle"
+        if (actionFrame2 >= 59f && action2 != "walk" && action2 != "idle" && action2 != "block") action2 = "idle"
         if (mode == "TREINO" && hp2 <= 0f) { hp2 = 100f; message = "Alvo reiniciado • dano registado" }
         if (hp1 <= 0f) winner = fighters[enemyChoice].name + " VENCEU!"
         if (hp2 <= 0f && mode != "TREINO") winner = fighters[playerChoice].name + " VENCEU!"
