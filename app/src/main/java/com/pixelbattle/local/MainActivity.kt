@@ -90,10 +90,21 @@ private fun PixelBattleApp() {
     }
 }
 
-private fun findLocalIp(): String = try {
-    val interfaces = Collections.list(NetworkInterface.getNetworkInterfaces())
-    for (intf in interfaces) for (addr in Collections.list(intf.inetAddresses)) {
-        if (!addr.isLoopbackAddress && addr is InetAddress && addr.hostAddress?.contains(':') == false) return addr.hostAddress ?: "IP não encontrado"
+private fun findLocalIp(): String {
+    return try {
+        val interfaces = Collections.list(NetworkInterface.getNetworkInterfaces())
+        for (intf in interfaces) {
+            for (addr in Collections.list(intf.inetAddresses)) {
+                val address = addr.hostAddress
+                if (!addr.isLoopbackAddress && addr is InetAddress &&
+                    address != null && !address.contains(':')
+                ) {
+                    return address
+                }
+            }
+        }
+        "IP não encontrado"
+    } catch (_: Exception) {
+        "IP não disponível"
     }
-    "IP não encontrado"
-} catch (_: Exception) { "IP não disponível" }
+}
