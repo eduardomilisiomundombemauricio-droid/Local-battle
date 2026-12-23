@@ -252,6 +252,18 @@ private class FighterGameView(context: Context) : View(context) {
         button(c, "s2", "ESPECIAL 2", 855f, 430f, 76f, 65f, Color.rgb(118, 78, 177))
         button(c, "s3", "ESP. 3", 774f, 500f, 76f, 35f, Color.rgb(118, 78, 177))
         button(c, "ult", "ULTIMATE", 855f, 500f, 76f, 35f, Color.rgb(203, 133, 39))
+        if (mode == "LOCAL") {
+            text(c, "JOGADOR 2 • CONTROLOS NO TOPO", 480f, 190f, 13f, Color.CYAN, true)
+            button(c, "p2left", "P2 ◀", 350f, 220f, 62f, 38f, Color.rgb(40, 125, 150))
+            button(c, "p2right", "P2 ▶", 416f, 220f, 62f, 38f, Color.rgb(40, 125, 150))
+            button(c, "p2block", "DEF", 482f, 220f, 55f, 38f, Color.rgb(40, 125, 150))
+            button(c, "p2punch", "SOCO", 541f, 220f, 60f, 38f, Color.rgb(40, 125, 150))
+            button(c, "p2kick", "PÉ", 605f, 220f, 48f, 38f, Color.rgb(40, 125, 150))
+            button(c, "p2s1", "E1", 657f, 220f, 42f, 38f, Color.rgb(118, 78, 177))
+            button(c, "p2s2", "E2", 703f, 220f, 42f, 38f, Color.rgb(118, 78, 177))
+            button(c, "p2s3", "E3", 749f, 220f, 42f, 38f, Color.rgb(118, 78, 177))
+            button(c, "p2ult", "ULT", 795f, 220f, 55f, 38f, Color.rgb(203, 133, 39))
+        }
         button(c, "menu", "MENU", 345f, 455f, 90f, 48f, Color.rgb(74, 83, 103))
         button(c, "pause", if (paused) "RETOMAR" else "PAUSA", 445f, 455f, 105f, 48f, Color.rgb(74, 83, 103))
         if (winner.isNotEmpty()) {
@@ -335,7 +347,14 @@ private class FighterGameView(context: Context) : View(context) {
         else jump1 = max(0f, jump1 - 7f * step)
         block1 = activePointers.values.contains("block")
         if (block1) action1 = "block" else if (action1 == "block") action1 = "idle"
-        if (mode == "CPU" && winner.isEmpty()) {
+        if (mode == "LOCAL") {
+            if (activePointers.values.contains("p2left")) { x2 = min(905f, x2 + f2.speed * step); action2 = "walk" }
+            else if (activePointers.values.contains("p2right")) { x2 = max(55f, x2 - f2.speed * step); action2 = "walk" }
+            else if (action2 == "walk") action2 = "idle"
+            block2 = activePointers.values.contains("p2block")
+            if (block2) action2 = "block" else if (action2 == "block") action2 = "idle"
+        }
+        if ((mode == "CPU" || mode == "CAMPANHA") && winner.isEmpty()) {
             cpuClock += step
             if (cpuClock > 38f) {
                 cpuClock = 0f
@@ -350,8 +369,9 @@ private class FighterGameView(context: Context) : View(context) {
         }
         if (actionFrame1 >= 29f && action1 != "walk" && action1 != "idle" && action1 != "block") action1 = "idle"
         if (actionFrame2 >= 29f && action2 != "walk" && action2 != "idle" && action2 != "block") action2 = "idle"
+        if (mode == "TREINO" && hp2 <= 0f) { hp2 = 100f; message = "Alvo reiniciado • dano registado" }
         if (hp1 <= 0f) winner = fighters[enemyChoice].name + " VENCEU!"
-        if (hp2 <= 0f) winner = fighters[playerChoice].name + " VENCEU!"
+        if (hp2 <= 0f && mode != "TREINO") winner = fighters[playerChoice].name + " VENCEU!"
     }
     private fun perform(action: String) {
         if (winner.isNotEmpty() || paused) return
@@ -444,11 +464,40 @@ private class FighterGameView(context: Context) : View(context) {
     private fun handleBattleKey(key: String) {
         when (key) {
             "punch", "kick", "s1", "s2", "s3", "ult" -> perform(key)
+            "p2punch", "p2kick", "p2s1", "p2s2", "p2s3", "p2ult" -> performPlayer2(key.removePrefix("p2"))
             "menu" -> { screen = "home"; winner = ""; activePointers.clear() }
             "pause" -> paused = !paused
             "again" -> resetBattle()
             "home" -> { screen = "home"; winner = "" }
-            "left", "right", "jump", "block" -> Unit
+            "left", "right", "jump", "block", "p2left", "p2right", "p2jump", "p2block" -> Unit
+        }
+    }
+    private fun performPlayer2(action: String) {
+        if (mode != "LOCAL" || winner.isNotEmpty() || paused) return
+        val distance = abs(x1 - x2)
+        when (action) {
+            "punch", "kick" -> {
+                action2 = action; actionFrame2 = 0f
+                if (distance < 155f && jump1 < 45f && !block1) {
+                    hp1 = max(0f, hp1 - (if (action == "kick") 13f else 9f) - fighters[enemyChoice].power * .35f)
+                    energy2 = min(100f, energy2 + 13f)
+                    message = "Jogador 2 acertou!"
+                } else energy2 = min(100f, energy2 + 5f)
+            }
+            "s1", "s2", "s3" -> {
+                if (energy2 >= 25f) {
+                    energy2 -= 25f; action2 = "skill" + action.last(); actionFrame2 = 0f
+                    if (distance < 260f && !block1) hp1 = max(0f, hp1 - (17f + fighters[enemyChoice].power))
+                    message = fighters[enemyChoice].skillNames[action.last().digitToInt() - 1] + "!"
+                } else message = "Jogador 2 precisa de 25% de energia."
+            }
+            "ult" -> {
+                if (energy2 >= 100f) {
+                    energy2 = 0f; action2 = "ultimate"; actionFrame2 = 0f
+                    if (distance < 340f && !block1) hp1 = max(0f, hp1 - 42f)
+                    message = fighters[enemyChoice].ultimateName + "!"
+                }
+            }
         }
     }
     private fun handleMenuKey(key: String) {
