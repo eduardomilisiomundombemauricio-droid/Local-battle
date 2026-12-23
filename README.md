@@ -1,15 +1,16 @@
-# Pixel Battle Local — protótipo 0.2
+# Pixel Battle Local — protótipo 0.4
 
-Projeto Android em Kotlin com interface inicial para criação de sala e seleção do modo.
+Aplicação Android em Kotlin e Jetpack Compose, configurada para orientação horizontal.
 
-## Incluído
-- Criação de sala pelo anfitrião e escolha entre batalha normal e torneio.
-- Limite conceptual de 8 participantes, contando o anfitrião.
-- Ecrã de batalha normal 1 contra 1.
-- Sorteio dos quatro confrontos das quartas de final quando existem 8 participantes.
-- Workflow GitHub Actions para tentar compilar e disponibilizar um APK de depuração.
+## Modos apresentados
+- Batalha contra CPU (interface de combate de demonstração; IA ainda não implementada).
+- Batalha local 1 contra 1 (controlos de demonstração no mesmo ecrã).
+- Multiplayer por Wi-Fi (ecrã informativo; ligação real entre dispositivos ainda não implementada).
+- Torneio de 8 jogadores (sorteio demonstrativo; avanço de vencedores até à final ainda não implementado).
+- Treino (usa o ecrã de combate de demonstração).
+- História/Campanha (seleção demonstrativa de capítulos; narrativa e progressão ainda não implementadas).
 
-## Limitações desta versão
-Esta versão ainda NÃO implementa a ligação real entre telemóveis, descoberta/entrada de convidados, sincronização de combate, personagens, animações, áudio, nem avanço automático dos vencedores até à final. A lista de participantes ainda é apenas local ao anfitrião. O código da sala é demonstrativo, não autentica nem liga dispositivos.
+## Limitações
+Este é um protótipo de interface e interação. Ainda não contém sprites pixel-art finais, animações cinematográficas, elenco completo, IA de adversários, física/colisões de luta, áudio, rede Wi-Fi real ou progressão de campanha. Não deve ser apresentado como o jogo completo.
 
-O APK, se a compilação passar, será apenas desta interface/protótipo e não do jogo multiplayer completo.
+O GitHub Actions executa a compilação Android e publica o APK de depuração como artefacto quando a compilação termina com sucesso.
