@@ -36,3 +36,21 @@ Jogo Android 2D de luta em Kotlin, com orientação horizontal e renderização 
 
 ## Compilação
 O GitHub Actions executa `gradle assembleDebug` e publica o APK de depuração como artefacto quando a compilação termina com sucesso. Uma compilação bem-sucedida confirma apenas que o APK foi gerado; não substitui testes reais no telemóvel.
+
+## Novos módulos adicionados (ainda não integrados ao ecrã principal)
+
+Foram adicionadas bases de implementação separadas:
+- `TournamentManager.kt`: chaveamento real para oito nomes, validação de vencedores e avanço automático de quartos para semifinais e final.
+- `CampaignProgress.kt`: cinco missões com briefing, objetivo, dificuldade, recompensa e persistência local do progresso.
+- `SpriteAnimation.kt`: clips de 30 poses temporais diferentes para idle, corrida, salto, ataques, defesa, especiais, Ultimate, impacto e KO. É uma base procedural para um rig; não são 30 desenhos artísticos individuais por personagem.
+- `CombatRules.kt`: perfis de ataques com startup/active/recovery, alcance, defesa, stun e contador de combos.
+- `LanRoomManager.kt`: descoberta DNS-SD e transporte TCP na rede Wi-Fi local, com anfitrião para até sete clientes.
+
+## Trabalho ainda obrigatório antes de chamar esta versão de final
+- Ligar os novos gestores ao menu, ao loop de combate e ao ecrã de resultados.
+- Implementar o protocolo autoritativo de sincronização da partida (estado, inputs, relógio, validação, reconexão e encerramento), permissões Android em tempo de execução e testes em aparelhos diferentes. A camada TCP/descoberta já existe como base, mas o multiplayer completo ainda não está integrado.
+- Criar e integrar arte original desenhada para cada personagem. O timeline de 30 poses é procedural e não cumpre, por si só, o pedido de sprites artísticos exclusivos.
+- Ligar cada habilidade a animação/VFX próprios renderizados no jogo e equilibrar todos os personagens.
+- Implementar as condições e recompensas reais das missões na conclusão de cada combate; o armazenamento e os dados das missões estão preparados, mas ainda não ligados ao fluxo da campanha.
+- Criar o ecrã de inscrição e gestão de oito participantes e ligar cada partida do quadro às batalhas reais.
+- Executar compilação, testes automatizados e testes reais de rede/latência e desempenho. Nenhuma destas alterações deve ser considerada validada por compilação ainda.
